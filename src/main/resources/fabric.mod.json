@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "recipebooktabs",
+	"version": "${version}",
+	"name": "Recipe Book Tabs",
+	"description": "This mod adds 3 tabs to the crafting menu, which can be used to change the set of items you are viewing.  You can switch between views that include, vanilla, modded, and all items.",
+	"authors": [
+		"Brandon Pulera"
+	],
+	"contact": {
+		"homepage": "https://github.com/Pulerabj11/recipe-book-tabs",
+		"sources": "https://github.com/Pulerabj11/recipe-book-tabs"
+	},
+	"license": "MIT",
+	"icon": "assets/recipebooktabs/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"main": [
+			"io.github.pulerabj11.recipebooktabs.RecipeBookTabs"
+		],
+		"client": [
+			"io.github.pulerabj11.recipebooktabs.client.RecipeBookTabsClient"
+		]
+	},
+	"mixins": [
+		"recipebooktabs.mixins.json",
+		{
+			"config": "recipebooktabs.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
