@@ -3,7 +3,7 @@
 	"id": "recipebooktabs",
 	"version": "${version}",
 	"name": "Recipe Book Tabs",
-	"description": "This mod adds 3 tabs to the crafting menu, which can be used to change the set of items you are viewing.  You can switch between views that include, vanilla, modded, and all items.",
+	"description": "Adds three filter tabs (All, Vanilla, Modded) to the crafting recipe book, letting you quickly narrow the shown recipes by whether they produce a vanilla or modded item.",
 	"authors": [
 		"Brandon Pulera"
 	],
@@ -23,7 +23,6 @@
 		]
 	},
 	"mixins": [
-		"recipebooktabs.mixins.json",
 		{
 			"config": "recipebooktabs.client.mixins.json",
 			"environment": "client"
@@ -31,8 +30,7 @@
 	],
 	"depends": {
 		"fabricloader": ">=0.19.3",
-		"minecraft": "~1.21.1",
-		"java": ">=21",
-		"fabric-api": ">=0.116.14+1.21.1"
+		"minecraft": "1.21.1",
+		"java": ">=21"
 	}
 }

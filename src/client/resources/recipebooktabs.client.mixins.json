@@ -3,7 +3,6 @@
 	"package": "io.github.pulerabj11.recipebooktabs.client.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
-		"ExampleClientMixin",
 		"RecipeBookWidgetMixin"
 	],
 	"injectors": {

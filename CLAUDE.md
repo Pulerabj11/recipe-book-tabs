@@ -10,7 +10,7 @@ Full project plan: `Recipe_Book_Tabs_Project_Plan_v3.md` in repo root (gitignore
 * Milestone 2 (Core Filtering): COMPLETE. Namespace filtering works via `RecipeBookWidgetMixin`, verified live in-game. Key outcomes below — full task log moved to the project plan.
 * Milestone 3 (UI / Tabs): COMPLETE. Three custom top-edge tabs (All / Vanilla / Modded) replace the debug keybind; user-verified live in a modded world — switching tabs filters the shown recipes correctly. Key outcomes below — full task log moved to the project plan.
 * Milestone 4 (Integration): COMPLETE. Tested against a vanilla baseline plus Tech Reborn and Macaw's Bridges — all 8 tasks PASS, no crashes/regressions found. Decision: **stay pinned to 1.21.1**, no version-bound widening. Key outcomes below — full task log moved to the project plan.
-* **Currently working on: Milestone 5 (Polish & Release) — tasks 1–8 below, none started yet.**
+* **Currently working on: Milestone 5 (Polish & Release) — tasks 1–4 done (README rewrite, changelog, production build smoke test, fabric.mod.json release-readiness review); tasks 5–8 remain.**
 
 <!-- Update the line above as tasks/milestones complete. -->
 
@@ -21,7 +21,7 @@ Full project plan: `Recipe_Book_Tabs_Project_Plan_v3.md` in repo root (gitignore
 * Repo: https://github.com/pulerabj11/recipe-book-tabs
 * Entrypoints: `main` = `RecipeBookTabs` (MOD_ID, LOGGER, `id()` helper only — keep minimal); `client` = `client.RecipeBookTabsClient` (all real logic)
 * Environment: `"client"` in fabric.mod.json. Client-side only. No server-side code, ever.
-* Versions: MC pinned exactly `"1.21.1"` | Java 21 (Temurin) | Fabric Loader 0.19.3 | Fabric API 0.116.14+1.21.1 | Yarn 1.21.1+build.3 | Loom 1.17-SNAPSHOT
+* Versions: MC pinned exactly `"1.21.1"` | Java 21 (Temurin) | Fabric Loader 0.19.3 | Yarn 1.21.1+build.3 | Loom 1.17-SNAPSHOT | no Fabric API dependency (removed in M5 task 3 — mod doesn't use any Fabric API classes)
 * Groovy build script. Split client/common sources ON. No Kotlin, no datagen.
 
 ## Rules (decided — do not revisit)
@@ -29,7 +29,7 @@ Full project plan: `Recipe_Book_Tabs_Project_Plan_v3.md` in repo root (gitignore
 * License is MIT. LICENSE exists in repo root (copyright line filled in — done).
 * Classify by output item namespace: output item in minecraft: registry = Vanilla, else Modded. Recipe ID and ingredients are irrelevant.
 * Never widen the MC version bound past 1.21.1. Recipe book internals changed in 1.21.2+.
-* Do not change version pins or bump dependencies unless explicitly asked. Fabric API minimum in fabric.mod.json is pinned to `>=0.116.14+1.21.1`.
+* Do not change version pins or bump dependencies unless explicitly asked.
 * Selected tab persists for the session only (static client-side state). No config file persistence in V1.
 * Out of scope for V1: per-mod filtering, whitelist/blacklist, server logic, config GUI, datapack-driven customization.
 
@@ -82,11 +82,41 @@ Goal: ship a polished v1.0.0 release with real documentation and public distribu
 
 Tasks:
 
-1. Rewrite `README.md` — it's still the unedited Fabric template boilerplate (currently says "This template is available under the CC0 license", which is wrong for this project — MIT, see `LICENSE`). Needs: what the mod does, the three tabs, the namespace classification rule (output item namespace decides Vanilla vs. Modded — recipe ID/ingredients are irrelevant, per the Rules section), supported Minecraft/Fabric versions, install instructions, license.
-2. Write `CHANGELOG.md` (doesn't exist yet) — at minimum a `v1.0.0` entry summarizing the full feature set (three filter tabs, namespace-based classification), since there's no prior release to diff against.
-3. Production build smoke test: `./gradlew build`, then run the built jar in a real (non-dev, non-Loom) Fabric 1.21.1 client. Everything tested so far (M2–M4) has been through `runClient` in the Loom dev environment — a genuine production install has never been verified, and dev-environment behavior (e.g. mixin remapping) isn't always identical to production.
-4. Review `fabric.mod.json` for release-readiness: confirm description, homepage/sources links, license, and dependency bounds are accurate; nothing dev-only leaking through.
+1. ~~Rewrite `README.md`...~~ DONE — see findings below.
+2. ~~Write `CHANGELOG.md`...~~ DONE — see findings below.
+3. ~~Production build smoke test...~~ DONE — see findings below.
+4. ~~Review `fabric.mod.json` for release-readiness...~~ DONE — see findings below.
 5. Tag the release in git (`v1.0.0`) and push the tag.
 6. Publish to Modrinth as v1.0.0. Requires your own Modrinth account — I can't do this myself.
 7. Publish to CurseForge as v1.0.0. Requires your own CurseForge account — same limitation.
 8. Record the v1.0.0 release in this file once published, closing out the roadmap — this is the last planned milestone.
+
+### Task 1 findings — README rewrite (rely on these, don't rediscover)
+
+* Replaced the stale Fabric template boilerplate entirely. New `README.md` covers: what the mod does, the three tabs (All/Vanilla/Modded), the namespace classification rule spelled out explicitly (including the mod-recipe-outputting-vanilla-item and datapack-override cases, matching what M4 testing actually confirmed live), version requirements, install steps, and a link to `LICENSE`. Requirements section was updated again in task 3 (below) once the Fabric API dependency was dropped — no longer lists it.
+* Not yet done: no screenshots/GIF of the tabs in action — worth adding before publishing (tasks 6–7), not blocking this task.
+
+### Task 2 findings — CHANGELOG.md (rely on these, don't rediscover)
+
+* New `CHANGELOG.md` at repo root, Keep-a-Changelog-style. Single `[1.0.0] - 2026-07-20` entry (matches `mod_version=1.0.0` already set in `gradle.properties`, and today's date at time of writing) covering the whole M1–M4 feature set as one "Added" list, since this is the first release with nothing to diff against.
+* Dated as written, not as published — if tasks 6–7 (Modrinth/CurseForge publish) happen on a different day, double check whether the date should be bumped to match actual publish day before that's live.
+
+### Task 3 findings — production build smoke test (rely on these, don't rediscover)
+
+* **Production install failed with the fabric-api pin as it stood — root cause was the pin itself, not a `recipebooktabs` code bug.** User installed a real (non-dev) 1.21.1 modpack with an older Fabric API build than `0.116.14+1.21.1` and Fabric Loader refused to load the mod on dependency resolution. A second opinion recommended just lowering the minimum bound (e.g. to `>=0.100.0+1.21.1`).
+* **Investigated first, per "no considerations to clear up" — found a bigger one:** grepped the whole `src` tree for `net.fabricmc.fabric` imports and got zero matches. The only Fabric API usage ever in this codebase was `KeyBindingHelper` for the M2 debug keybind, which M3 task 6 already removed. The `fabric-api` dependency requirement had been dead weight since M3 with nobody noticing until a real end user hit it.
+* **Fix applied — removed the `fabric-api` dependency entirely, not just lowered the bound:**
+  - `src/main/resources/fabric.mod.json` — `"fabric-api": ">=0.116.14+1.21.1"` deleted from `depends`.
+  - `build.gradle` — `modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"` line (and its comment) deleted from `dependencies`.
+  - `gradle.properties` — `fabric_api_version=0.116.14+1.21.1` line deleted (no longer referenced).
+  - `README.md` — Fabric API dropped from the Requirements list and the install steps; added a line noting no other mods are required.
+* **The mod now depends on Fabric Loader alone.** `./gradlew build` verified clean after the change. If a future feature genuinely needs a real Fabric API class, the dependency will need to be re-added at that point (in both `fabric.mod.json` and `build.gradle`) — this isn't a permanent "never use Fabric API" rule, just reflects that nothing here currently does.
+* **PASS — user-confirmed.** Rebuilt jar (with `fabric-api` dependency removed) loads cleanly in the same real (non-dev, non-Loom) Fabric 1.21.1 client/modpack that originally failed. Production install verified, not just `runClient`.
+
+### Task 4 findings — `fabric.mod.json` release-readiness review (rely on these, don't rediscover)
+
+* **Real bug found: `"minecraft": "~1.21.1"` did not mean what the project intended.** Fabric's `~` operator is "same-to-next-minor" (`>=1.21.1 <1.22.0`) — it would have accepted `1.21.2`, `1.21.3`, etc. at runtime, directly contradicting the explicit Rule ("Never widen the MC version bound past 1.21.1. Recipe book internals changed in 1.21.2+.") and a note in the project plan saying this exact pattern was "avoided deliberately." It had been sitting in `fabric.mod.json` unnoticed regardless. Verified via Fabric's own docs that a bare version string with no operator (`"1.21.1"`) is an exact-match constraint — changed to that. This is a bugfix bringing the bound in line with already-stated intent, not a scope-widening change.
+* **Leftover Fabric template example code found and removed — real "dev-only leaking through" case:** `ExampleMixin.java` (main/common, mixes into `MinecraftServer.loadWorld`) and `ExampleClientMixin.java` (client, mixes into `MinecraftClient.run`) were still present *and* still actively registered — both are inert (empty injected method bodies, just template comments) but Mixin would still apply them to two hot vanilla classes at runtime for zero benefit. Deleted both files. Since `ExampleMixin.java` was the *only* file under the main mixin package, and this project's own convention is "all logic lives in the client package" (no server-side code, ever), removed the whole common `recipebooktabs.mixins.json` config too — its "mixins" array would otherwise have been empty and pointless. `fabric.mod.json`'s `mixins` array now only registers the client config; `recipebooktabs.client.mixins.json`'s `client` list now only has `RecipeBookWidgetMixin`.
+* **Description tidied:** replaced the double-spaced, slightly awkward original description with a cleaner one-liner matching the README's phrasing.
+* **Confirmed accurate, no changes needed:** `homepage`/`sources` both point to `https://github.com/Pulerabj11/recipe-book-tabs` (matches the canonical `origin` remote casing set earlier); `license: "MIT"` matches `LICENSE`; `icon` path resolves to a real file; `fabricloader`/`java` bounds still accurate.
+* **Verified:** `./gradlew build` passes; `runClient` boots and logs `Recipe Book Tabs client initialized` with no Mixin apply errors — confirms removing the whole common mixin config didn't break anything.
