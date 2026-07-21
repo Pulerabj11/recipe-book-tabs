@@ -10,7 +10,7 @@ Full project plan: `Recipe_Book_Tabs_Project_Plan_v3.md` in repo root (gitignore
 * Milestone 2 (Core Filtering): COMPLETE. Namespace filtering works via `RecipeBookWidgetMixin`, verified live in-game. Key outcomes below — full task log moved to the project plan.
 * Milestone 3 (UI / Tabs): COMPLETE. Three custom top-edge tabs (All / Vanilla / Modded) replace the debug keybind; user-verified live in a modded world — switching tabs filters the shown recipes correctly. Key outcomes below — full task log moved to the project plan.
 * Milestone 4 (Integration): COMPLETE. Tested against a vanilla baseline plus Tech Reborn and Macaw's Bridges — all 8 tasks PASS, no crashes/regressions found. Decision: **stay pinned to 1.21.1**, no version-bound widening. Key outcomes below — full task log moved to the project plan.
-* **Currently working on: nothing — Milestone 4 was the last completed work. Milestone 5 (Polish & Release) has not started; see Roadmap.**
+* **Currently working on: Milestone 5 (Polish & Release) — tasks 1–8 below, none started yet.**
 
 <!-- Update the line above as tasks/milestones complete. -->
 
@@ -74,6 +74,19 @@ Full project plan: `Recipe_Book_Tabs_Project_Plan_v3.md` in repo root (gitignore
 * **Performance — PASS.** Rapidly opening/closing the recipe book and switching tabs with Tech Reborn installed (the larger of the two test mod sets) showed no stutter or FPS drop from the per-switch `removeIf` + registry-lookup filtering pass.
 * **Version-bound decision: stay pinned to `1.21.1`, no widening.** Per the existing Rule, this discussion was gated on M4 testing — testing found no reason to widen the bound.
 
-## Roadmap (after Milestone 4)
+## Milestone 5 — Polish & Release (NOT STARTED)
 
-* **M5 — Polish & Release (~3–5h):** optional config for default tab, README (must document the namespace classification rule) + changelog, publish to Modrinth and CurseForge as v1.0.0.
+Goal: ship a polished v1.0.0 release with real documentation and public distribution. Deliverable: a rewritten README (must document the namespace classification rule), a changelog, a verified production build (not just the Loom dev environment), and published listings on Modrinth and CurseForge tagged v1.0.0.
+
+**Scope note:** the original roadmap line mentioned an "optional config for default tab" — dropped. It directly conflicts with the established Rule ("No config file persistence in V1"; "config GUI" listed as out of scope for V1), and that Rule is authoritative ("do not revisit"). Default tab stays session-only static state (`FilterMode`), as already decided.
+
+Tasks:
+
+1. Rewrite `README.md` — it's still the unedited Fabric template boilerplate (currently says "This template is available under the CC0 license", which is wrong for this project — MIT, see `LICENSE`). Needs: what the mod does, the three tabs, the namespace classification rule (output item namespace decides Vanilla vs. Modded — recipe ID/ingredients are irrelevant, per the Rules section), supported Minecraft/Fabric versions, install instructions, license.
+2. Write `CHANGELOG.md` (doesn't exist yet) — at minimum a `v1.0.0` entry summarizing the full feature set (three filter tabs, namespace-based classification), since there's no prior release to diff against.
+3. Production build smoke test: `./gradlew build`, then run the built jar in a real (non-dev, non-Loom) Fabric 1.21.1 client. Everything tested so far (M2–M4) has been through `runClient` in the Loom dev environment — a genuine production install has never been verified, and dev-environment behavior (e.g. mixin remapping) isn't always identical to production.
+4. Review `fabric.mod.json` for release-readiness: confirm description, homepage/sources links, license, and dependency bounds are accurate; nothing dev-only leaking through.
+5. Tag the release in git (`v1.0.0`) and push the tag.
+6. Publish to Modrinth as v1.0.0. Requires your own Modrinth account — I can't do this myself.
+7. Publish to CurseForge as v1.0.0. Requires your own CurseForge account — same limitation.
+8. Record the v1.0.0 release in this file once published, closing out the roadmap — this is the last planned milestone.
