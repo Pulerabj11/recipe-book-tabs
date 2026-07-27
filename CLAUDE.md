@@ -10,7 +10,7 @@ Full project plan: `Recipe_Book_Tabs_Project_Plan_v3.md` in repo root (gitignore
 * Milestone 2 (Core Filtering): COMPLETE. Namespace filtering works via `RecipeBookWidgetMixin`, verified live in-game. Key outcomes below — full task log moved to the project plan.
 * Milestone 3 (UI / Tabs): COMPLETE. Three custom top-edge tabs (All / Vanilla / Modded) replace the debug keybind; user-verified live in a modded world — switching tabs filters the shown recipes correctly. Key outcomes below — full task log moved to the project plan.
 * Milestone 4 (Integration): COMPLETE. Tested against a vanilla baseline plus Tech Reborn and Macaw's Bridges — all 8 tasks PASS, no crashes/regressions found. Decision: **stay pinned to 1.21.1**, no version-bound widening. Key outcomes below — full task log moved to the project plan.
-* **Currently working on: Bug fix — mixed-namespace recipe collections (see `Project_Plan/Bug_Mixed_Namespace_Collections_Plan.md`). Tasks 1–5 done — the core fix works, user-confirmed live (mixed fence/slab collections now correctly split across both tabs instead of vanishing or misclassifying); task 5's full testing pass (plan §7) reported by the user as passing. Task 6 (documentation updates) is being completed now. Task 7 (bump `mod_version` to 1.0.1, tag/push `v1.0.1`, resume M5 tasks 6–8) remains before this can ship. Milestone 5 stays PAUSED — do not resume tasks 6–8 (Modrinth/CurseForge publish) until task 7 ships v1.0.1.**
+* **Bug fix — mixed-namespace recipe collections: COMPLETE (see `Project_Plan/Bug_Mixed_Namespace_Collections_Plan.md`).** All 7 tasks done: the core fix works, user-confirmed live and via a full testing pass (plan §7); `mod_version` bumped to `1.0.1` in `gradle.properties`; commit `7746303` and annotated tag `v1.0.1` pushed to `origin` (`v1.0.0` stays in git history, untouched, as the unreleased/superseded tag). **Milestone 5 is UNPAUSED — resume tasks 6–8 next, publishing v1.0.1 (not v1.0.0) to Modrinth and CurseForge.**
 
 <!-- Update the line above as tasks/milestones complete. -->
 
@@ -74,7 +74,7 @@ Full project plan: `Recipe_Book_Tabs_Project_Plan_v3.md` in repo root (gitignore
 * **Performance — PASS.** Rapidly opening/closing the recipe book and switching tabs with Tech Reborn installed (the larger of the two test mod sets) showed no stutter or FPS drop from the per-switch `removeIf` + registry-lookup filtering pass.
 * **Version-bound decision: stay pinned to `1.21.1`, no widening.** Per the existing Rule, this discussion was gated on M4 testing — testing found no reason to widen the bound.
 
-## Bug Fix — Mixed-Namespace Recipe Collections (IN PROGRESS)
+## Bug Fix — Mixed-Namespace Recipe Collections (COMPLETE — shipped as v1.0.1)
 
 Full plan: `Project_Plan/Bug_Mixed_Namespace_Collections_Plan.md` — read it before starting; this section is a task-list summary, not a replacement.
 
@@ -84,7 +84,7 @@ Full plan: `Project_Plan/Bug_Mixed_Namespace_Collections_Plan.md` — read it be
 
 **Chosen fix (Option B in the plan):** filter *inside* mixed collections instead of classifying them wholesale — split a mixed collection into a vanilla-only and modded-only replacement as needed, so the entry appears under both tabs cycling only that tab's recipes. Homogeneous collections still pass through unchanged, by reference.
 
-**Blocks M5 tasks 6–7 (Modrinth/CurseForge publish) — do not publish v1.0.0.** Ships as v1.0.1 instead (see task 7 below); v1.0.0 stays tagged in git history but unreleased.
+**Blocked M5 tasks 6–7 (Modrinth/CurseForge publish) until shipped — RESOLVED.** Shipped as v1.0.1 instead of v1.0.0 (see task 7, DONE below); v1.0.0 stays tagged in git history but unreleased.
 
 **Key guardrails (apply across every task below, not just one — see plan §6):** never emit an empty `RecipeResultCollection` (breaks the M4 crash-safety proof); `ALL` mode must allocate nothing; homogeneous collections must never be reconstructed (vanilla-only behavior must stay byte-identical to M4-verified v1.0.0); no mod-specific logic (nothing may reference Every Compat, Macaw's, or any particular group string by name); do not change the `@ModifyVariable` target descriptor or ordinal; all standing Rules still apply (no version-pin changes, no re-adding `fabric-api`, no server/common code, no widening the MC bound).
 
@@ -96,7 +96,7 @@ Tasks:
 4. ~~Confirm search-filter interaction (plan §5.5)...~~ DONE — see findings below. No code changes needed; search filtering runs entirely before our injection point.
 5. ~~Full testing pass (plan §7)...~~ DONE — see findings below. Reported by the user as passing across the plan §7 test matrix.
 6. ~~Documentation updates (plan §8)...~~ DONE — see findings below.
-7. Release as v1.0.1 (plan §9): bump `mod_version` to `1.0.1` in `gradle.properties`; tag and push `v1.0.1` (leave the already-pushed `v1.0.0` tag alone — it stays in git history as unreleased); then resume M5 tasks 6–8 to publish **1.0.1**, not 1.0.0. Also revisit the M5 task 2 note about the changelog date matching the actual publish day.
+7. ~~Release as v1.0.1 (plan §9)...~~ DONE — see findings below.
 
 ### Task 1 findings — pre-work source verification (rely on these, don't rediscover)
 
@@ -149,6 +149,12 @@ All confirmed against the Yarn-mapped 1.21.1 sources (both the client-only and c
 * `CHANGELOG.md` — added a `[1.0.1]` entry under a new "Fixed" heading, dated today; left the existing `[1.0.0]` entry untouched.
 * No source code changed this task — purely documentation, per plan §8.
 
+### Task 7 findings — release as v1.0.1 (rely on these, don't rediscover)
+
+* `mod_version` bumped `1.0.0` → `1.0.1` in `gradle.properties`. Committed together with all of task 6's documentation changes in one commit (`7746303`, "Document mixed-namespace bug fix and bump to v1.0.1") — `.gitignore`'s pre-existing unrelated modification and the untracked `.mcp.json` were left out of this commit deliberately, not part of this work.
+* Annotated tag `v1.0.1` created on `main` at `7746303` and pushed to `origin`, alongside pushing `main` itself. `v1.0.0` (at `abaf187`) was left untouched, per plan §9 — it stays in git history as tagged-but-unreleased.
+* Not done as part of this task: bumping/reconfirming the `CHANGELOG.md` `[1.0.1]` date against the actual Modrinth/CurseForge publish day (flagged in plan §9 as worth revisiting) — the entry is dated 2026-07-26, the day this was written, which is also the day of this push, so no discrepancy exists yet. Revisit if tasks 6–8 below end up running on a later day.
+
 ## Established technical facts (from Bug Fix — Mixed-Namespace Collections)
 
 * **Grouping key:** `ClientRecipeBook.toGroupedMap()` groups recipes by `(RecipeBookGroup, recipe.getGroup())` — the recipe JSON's `group` string — not by output item. Same-group recipes across different mods land in one `RecipeResultCollection`; this is what makes mixed-namespace collections possible and, with the right mod combination, common (see M4 correction above).
@@ -159,13 +165,13 @@ All confirmed against the Yarn-mapped 1.21.1 sources (both the client-only and c
 * **Fast path for homogeneous collections:** if every recipe in a collection matches the current `FilterMode`, the original object is left in place by reference — no reconstruction, no allocation. This is what keeps vanilla-only behavior byte-identical to M4-verified v1.0.0.
 * **Search filtering needs no special handling for replacements:** all of vanilla's own filtering (search-text identity check, craftable-only filtering) runs before our injection point, against the *original* collection objects. Nothing downstream of our injection point does identity-based (`Set`/`Map`-keyed) lookups on `RecipeResultCollection`, so replacement objects flow through exactly like originals.
 
-## Milestone 5 — Polish & Release (PAUSED — blocked by the mixed-namespace bug above; do not resume tasks 6–8 until it ships)
+## Milestone 5 — Polish & Release (UNPAUSED — the mixed-namespace bug has shipped as v1.0.1; resume tasks 6–8 next)
 
-Goal: ship a polished v1.0.0 release with real documentation and public distribution. Deliverable: a rewritten README (must document the namespace classification rule), a changelog, a verified production build (not just the Loom dev environment), and published listings on Modrinth and CurseForge tagged v1.0.0.
+Goal: ship a polished release with real documentation and public distribution. Deliverable: a rewritten README (must document the namespace classification rule), a changelog, a verified production build (not just the Loom dev environment), and published listings on Modrinth and CurseForge — now tagged **v1.0.1**, not v1.0.0 (see the Bug Fix section above).
 
 **Scope note:** the original roadmap line mentioned an "optional config for default tab" — dropped. It directly conflicts with the established Rule ("No config file persistence in V1"; "config GUI" listed as out of scope for V1), and that Rule is authoritative ("do not revisit"). Default tab stays session-only static state (`FilterMode`), as already decided.
 
-**Note:** tasks 6–7 below will end up publishing **v1.0.1**, not v1.0.0, once the bug fix's task 7 bumps the version — see the Bug Fix section above.
+**Note:** tasks 6–7 below publish **v1.0.1**, not v1.0.0 — `v1.0.0` was tagged but never published, and stays that way in git history per the Bug Fix plan §9.
 
 Tasks:
 
