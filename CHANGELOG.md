@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.1] - 2026-07-26
+
+### Fixed
+
+- Recipe-book entries that bundle multiple alternative recipes under one group (e.g. fences, stairs, slabs, doors) could be misclassified entirely as Vanilla or entirely as Modded when a mod reused a vanilla recipe group for its own items, causing vanilla alternatives to vanish from the Vanilla tab (or vice versa). Mixed entries are now split so each tab only shows and cycles through the alternatives that belong there.
+
 ## [1.0.0] - 2026-07-20
 
 Initial release.

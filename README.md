@@ -21,6 +21,8 @@ A recipe is classified by the **namespace of the item it produces** — not by i
 
 This means a mod-added recipe that crafts a vanilla item (e.g. a modded recipe for vanilla planks) shows up under **Vanilla**, and a datapack that overrides a vanilla recipe but still outputs a vanilla item also stays under **Vanilla**. Only recipes whose *output item* comes from another mod appear under **Modded**.
 
+Some recipe-book entries bundle several alternative recipes together (for example, right-click cycling through different wood types for a fence). If an entry like that mixes vanilla and modded alternatives, it's split so each tab only shows and cycles through the alternatives that belong there.
+
 ## Requirements
 
 - Minecraft `1.21.1` (exact version — recipe book internals changed in `1.21.2+`, so this mod isn't compatible with newer versions)
